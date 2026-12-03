@@ -1,0 +1,191 @@
+
+import tensorflow as tf
+import numpy as np
+import matplotlib.pyplot as plt
+
+# 1. Print TensorFlow version
+print("TensorFlow version:", tf.__version__)
+
+# 2. Load original MNIST dataset
+(x_train, y_train), (x_test, y_test) = tf.keras.datasets.mnist.load_data()
+
+print("\nMNIST DATASET")
+print("Training images:", x_train.shape)
+print("Training labels:", y_train.shape)
+print("Testing images:", x_test.shape)
+print("Testing labels:", y_test.shape)
+
+# 3. Load Fashion-MNIST dataset
+(x_train_fashion, y_train_fashion), (x_test_fashion, y_test_fashion) = tf.keras.datasets.fashion_mnist.load_data()
+
+print("\nFASHION MNIST DATASET")
+print("Training images:", x_train_fashion.shape)
+print("Training labels:", y_train_fashion.shape)
+print("Testing images:", x_test_fashion.shape)
+print("Testing labels:", y_test_fashion.shape)
+
+# 4. Display original MNIST images
+plt.figure(figsize=(10,5))
+
+for i in range(10):
+    plt.subplot(2,5,i+1)
+    plt.imshow(x_train[i], cmap='gray')
+    plt.title("Digit: " + str(y_train[i]))
+    plt.axis('off')
+
+plt.suptitle("MNIST Handwritten Digits")
+plt.tight_layout()
+plt.show()
+
+# 5. Display Fashion-MNIST images
+fashion_labels = [
+    'T-shirt', 'Trouser', 'Pullover', 'Dress', 'Coat',
+    'Sandal', 'Shirt', 'Sneaker', 'Bag', 'Ankle boot'
+]
+
+plt.figure(figsize=(10,5))
+
+for i in range(10):
+    plt.subplot(2,5,i+1)
+    plt.imshow(x_train_fashion[i], cmap='gray')
+    plt.title(fashion_labels[y_train_fashion[i]])
+    plt.axis('off')
+
+plt.suptitle("Fashion-MNIST Images")
+plt.tight_layout()
+plt.show()
+
+# 6. Normalize MNIST dataset
+x_train = x_train / 255.0
+x_test = x_test / 255.0
+
+print("MNIST data normalized successfully")
+
+# 7. Create MNIST neural network
+model = tf.keras.Sequential([
+    tf.keras.layers.Input(shape=(28,28)),
+    tf.keras.layers.Flatten(),
+    tf.keras.layers.Dense(128, activation='relu'),
+    tf.keras.layers.Dense(10, activation='softmax')
+])
+
+model.summary()
+
+# 8. Compile MNIST model
+model.compile(
+    optimizer='adam',
+    loss='sparse_categorical_crossentropy',
+    metrics=['accuracy']
+)
+
+print("MNIST model compiled successfully")
+
+# 9. Train MNIST model
+history = model.fit(
+    x_train, y_train,
+    epochs=3,
+    validation_split=0.2
+)
+
+# 10. Plot MNIST accuracy
+plt.figure(figsize=(8,5))
+plt.plot(history.history['accuracy'], label='Training accuracy')
+plt.plot(history.history['val_accuracy'], label='Validation accuracy')
+plt.xlabel('Epoch')
+plt.ylabel('Accuracy')
+plt.title('MNIST Training Accuracy')
+plt.legend()
+plt.show()
+
+# 11. Evaluate MNIST model
+test_loss, test_accuracy = model.evaluate(x_test, y_test)
+
+print("MNIST test loss:", test_loss)
+print("MNIST test accuracy:", test_accuracy * 100, "%")
+
+# 12. Predict MNIST images
+predictions = model.predict(x_test[:10])
+plt.figure(figsize=(12,5))
+for i in range(10):
+    predicted_digit = np.argmax(predictions[i])
+    plt.subplot(2,5,i+1)
+    plt.imshow(x_test[i], cmap='gray')
+    plt.title("Actual: " + str(y_test[i]) +
+              "\nPredicted: " + str(predicted_digit))
+    plt.axis('off')
+plt.tight_layout()
+plt.show()
+print("\nMNIST training completed!")
+x_train_fashion = x_train_fashion / 255.0
+x_test_fashion = x_test_fashion / 255.0
+print("Fashion-MNIST data normalized successfully")
+fashion_model = tf.keras.Sequential([
+    tf.keras.layers.Input(shape=(28,28)),
+    tf.keras.layers.Flatten(),
+    tf.keras.layers.Dense(128, activation='relu'),
+    tf.keras.layers.Dense(10, activation='softmax')
+])
+
+fashion_model.summary()
+
+# 15. Compile Fashion-MNIST model
+fashion_model.compile(
+    optimizer='adam',
+    loss='sparse_categorical_crossentropy',
+    metrics=['accuracy']
+)
+
+print("Fashion-MNIST model compiled successfully")
+
+# 16. Train Fashion-MNIST model
+fashion_history = fashion_model.fit(
+    x_train_fashion, y_train_fashion,
+    epochs=3,
+    validation_split=0.2
+)
+
+# 17. Plot Fashion-MNIST accuracy
+plt.figure(figsize=(8,5))
+
+plt.plot(fashion_history.history['accuracy'],
+         label='Training accuracy')
+
+plt.plot(fashion_history.history['val_accuracy'],
+         label='Validation accuracy')
+
+plt.xlabel('Epoch')
+plt.ylabel('Accuracy')
+plt.title('Fashion-MNIST Training Accuracy')
+plt.legend()
+plt.show()
+
+# 18. Evaluate Fashion-MNIST model
+fashion_test_loss, fashion_test_accuracy = fashion_model.evaluate(
+    x_test_fashion, y_test_fashion
+)
+
+print("Fashion-MNIST test loss:", fashion_test_loss)
+print("Fashion-MNIST test accuracy:",
+      fashion_test_accuracy * 100, "%")
+
+# 19. Predict Fashion-MNIST images
+fashion_predictions = fashion_model.predict(x_test_fashion[:10])
+
+plt.figure(figsize=(12,5))
+
+for i in range(10):
+    predicted_item = np.argmax(fashion_predictions[i])
+
+    plt.subplot(2,5,i+1)
+    plt.imshow(x_test_fashion[i], cmap='gray')
+
+    plt.title("Actual: " + fashion_labels[y_test_fashion[i]] +
+              "\nPredicted: " + fashion_labels[predicted_item])
+
+    plt.axis('off')
+
+plt.tight_layout()
+plt.show()
+
+print("\nFashion-MNIST training completed!")
+print("\nBoth datasets trained successfully!")
