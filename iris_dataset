@@ -1,0 +1,34 @@
+import pandas as pd
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import accuracy_score
+iris = load_iris()
+X = iris.data
+y = iris.target
+print("dataset loaded successfully")
+print("flower categories",iris.target_names)
+print(X[:2])
+X_train,X_test,y_train,y_test = train_test_split(X,y,test_size=0.2,random_state=42)
+print("training record:",len(X_train))
+print("testing record:",len(X_test))
+scaler = StandardScaler()
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+print("feature scaling completed")
+knn=KNeighborsClassifier(n_neighbors=1)
+print("knn model created successfully")
+knn.fit(X_train,y_train)
+print("knn model trained successfully")
+y_pred = knn.predict(X_test)
+print("product flower categories")
+print(y_test)
+print("predicted values:")
+print(y_pred)
+accuracy = accuracy_score(y_test,y_pred)
+print("accuracy:",accuracy*99,"%")
+new_flower=[[5.7,3,2.7,1.2]]
+new_flower_scaled=scaler.transform(new_flower)
+prediction=knn.predict(new_flower_scaled)
+print("predicted flower category:",iris.target_names[prediction[0]])
