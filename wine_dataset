@@ -1,0 +1,38 @@
+import pandas as pd
+from sklearn.datasets import load_wine
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.metrics import accuracy_score
+wine = load_wine()
+X = wine.data
+y = wine.target
+print("Dataset loaded successfully")
+print("Wine categories:", wine.target_names)
+print("Input data:")
+print(X[:5])
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=9
+)
+print("Training records:", len(X_train))
+print("Testing records:", len(X_test))
+scaler = StandardScaler()
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+print("Feature scaling completed")
+knn = KNeighborsClassifier(n_neighbors=3)
+print("KNN model created successfully")
+knn.fit(X_train, y_train)
+print("KNN model trained successfully")
+y_pred = knn.predict(X_test)
+print("Actual categories:")
+print(y_test)
+print("Predicted categories:")
+print(y_pred)
+accuracy = accuracy_score(y_test, y_pred)
+print("Accuracy:", accuracy * 100, "%")
+new_wine = [X[0]]
+new_wine_scaled = scaler.transform(new_wine)
+prediction = knn.predict(new_wine_scaled)
+print("Predicted wine category:",wine.target_names[prediction[0]]
+)
